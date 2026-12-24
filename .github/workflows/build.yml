@@ -14,8 +14,11 @@ jobs:
           gradle-version: '8.7'
       - name: Unzip project
         run: unzip -o '*.zip' -d src
-      - name: Set app name
-        run: sed -i 's/android:label="[^"]*"/android:label="Photo 3D"/' src/app/src/main/AndroidManifest.xml
+      - name: Set app name and logo
+        run: |
+          mkdir -p src/app/src/main/res/drawable
+          cp logo.png src/app/src/main/res/drawable/logo.png
+          sed -i 's/android:label="[^"]*"/android:label="Photo 3D" android:icon="@drawable\/logo"/' src/app/src/main/AndroidManifest.xml
       - name: Download models
         run: |
           cd src/app/src/main/assets
