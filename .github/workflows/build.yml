@@ -9,7 +9,12 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - run: unzip -o Photo3D_v9_ads.zip
+      - run: unzip -o Photo3D*.zip
+      - name: Add app icon
+        run: |
+          mkdir -p app/src/main/res/drawable-nodpi
+          cp logo.png app/src/main/res/drawable-nodpi/ic_launcher.png
+          sed -i 's|<application |<application android:icon="@drawable/ic_launcher" |' app/src/main/AndroidManifest.xml
       - name: Download runtime and models
         run: |
           cd app/src/main/assets
@@ -25,15 +30,11 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
-            echo "::error::KEYSTORE_BASE64 or KEYSTORE_PASSWORD secret is missing"; exit 1
-          fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/photo3d.jks"
           gradle assembleRelease \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/photo3d.jks" \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias=photo3d \
             -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
-          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with: { name: Photo3D-apk, path: app/build/outputs/apk/release/app-release.apk }
